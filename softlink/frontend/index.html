@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOFTLINK | App, Website, Video & Design Team</title>
+<meta name="description" content="A three-person creative team offering mobile app development, website development, video editing and graphic design.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<meta property="og:title" content="SOFTLINK | App, Website, Video & Design Team">
+<meta property="og:description" content="Mobile apps, websites, video editing and graphic design from one small studio.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3F3A9E">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="agency.css">
+</head>
+<body>
+<div class="intro" aria-hidden="true"><div class="ip l"></div><div class="ip r"></div><div class="il"><img class="lg lg-s" src="images/logo-full-dark.png" alt=""><img class="lg lg-a" src="images/logo-full-dark.png" alt=""><img class="lg lg-b" src="images/logo-full-dark.png" alt=""><img class="lg lg-t" src="images/logo-full-dark.png" alt=""></div></div>
+<header class="hdr" id="hdr"><div class="wrap bar">
+  <a class="brand" href="#home" aria-label="SOFTLINK home"><img src="images/logo-h-light.png" alt="SOFTLINK"></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#home" class="on">Home</a><a href="#team">Team</a><a href="#services">Services</a><a href="#portfolio">Work Done</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a>
+    <a href="admin/login.html" id="nav-manager-link"><i class="fa-solid fa-lock"></i> Manager</a>
+  </nav>
+  <a class="btn btn-p" href="#contact">Start a Project</a>
+  <button id="burger" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+</div></header>
+
+<main>
+<section class="hero" id="home">
+  <div class="wm" data-wm aria-hidden="true">STUDIO</div>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div>
+      <div class="pillrow rise sl" style="--i:0"><p class="pill"><i class="fa-solid fa-users"></i> Three specialists, <b>four services</b></p><svg class="spark" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 8l12 9M4 24h22M8 40l12-9" fill="none" stroke="#7C3AED" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+      <h1 class="rise sl" style="--i:1"><span class="hb">We build</span> <em class="hv">apps,</em><br><em class="hv">websites, films</em><br><span class="hb">and</span> <span class="script">brands</span><i class="hdot" aria-hidden="true"></i></h1>
+      <p class="lead rise" style="--i:2">One developer for apps and websites, one video editor and one graphic designer, working as a single studio.</p>
+      <div class="cta rise" style="--i:3"><a class="hbtn hbtn-p" href="#portfolio">See our work <i class="fa-solid fa-arrow-right"></i></a><a class="hbtn hbtn-o" href="#team">Meet the team <i class="fa-solid fa-users"></i></a></div>
+    </div>
+    <div class="hero-slide rise sr" style="--i:2"><div class="hero-card" id="heroCard"></div></div>
+  </div>
+  <div class="wrap clients"><h3 data-anim="left">We worked with these companies</h3></div>
+  <div class="mq" id="mq" data-anim="up" role="group" aria-label="Companies we have worked with"></div>
+</section>
+
+<section class="alt" id="team">
+  <div class="wm" data-wm aria-hidden="true">TEAM</div>
+  <div class="wrap"><div class="sh"><h2 data-anim="left">Meet our team</h2><p data-anim="right" data-d=".15">Three people cover all four services. Open a profile to see skills, software and experience.</p></div>
+  <div class="team" id="teamGrid"></div></div>
+</section>
+
+<section id="services">
+  <div class="wm" data-wm aria-hidden="true">SERVICES</div>
+  <div class="wrap"><div class="sh"><h2 data-anim="left">Our services</h2><p data-anim="right" data-d=".15">Each service links to its projects and to the person who delivers it.</p></div>
+  <div class="svc" id="svcGrid"></div></div>
+</section>
+
+<section class="alt" id="portfolio">
+  <div class="wm" data-wm aria-hidden="true">WORK DONE</div>
+  <div class="wrap"><div class="sh"><h2 data-anim="left">Work Done</h2><p data-anim="right" data-d=".15">Filter by service. Every project shows who made it.</p></div>
+  <div class="filters" id="filters" data-anim="left" role="group" aria-label="Filter projects"></div>
+  <div class="grid" id="grid"></div>
+  <p class="more" data-anim="up"><a class="btn btn-o" href="projects.html"><i class="fa-solid fa-layer-group"></i> Show other projects</a></p></div>
+</section>
+
+<section id="profiles">
+  <div class="wrap"><div class="sh"><h2 data-anim="left">Individual profiles</h2><p data-anim="right" data-d=".15">Choose a team member.</p></div>
+  <div class="tabs" id="tabs" data-anim="left" role="tablist"></div>
+  <article class="card panel" id="panel" data-anim="right" aria-live="polite"></article></div>
+</section>
+
+<section class="alt" id="about">
+  <div class="wm" data-wm aria-hidden="true">ABOUT</div>
+  <div class="wrap about">
+    <div class="col" data-speed=".08">
+      <h2 data-anim="left">One studio, three specialists.</h2>
+      <p data-anim="right">We keep the team small on purpose. You talk directly to the person who builds your app, cuts your video or designs your brand, so nothing is lost between handoffs.</p>
+      <p data-anim="right" data-d=".15">Our developer covers both mobile apps and websites, so your product and your web presence share one codebase mindset and one point of contact.</p>
+    </div>
+    <div class="pin"><div class="device" data-anim="zoom"><div class="screen">
+      <div class="row"><i class="fa-solid fa-mobile-screen"></i>Mobile App Development</div>
+      <div class="row"><i class="fa-solid fa-code"></i>Website Development</div>
+      <div class="row"><i class="fa-solid fa-film"></i>Video Editing</div>
+      <div class="row"><i class="fa-solid fa-pen-nib"></i>Graphic Design</div>
+    </div></div></div>
+    <div class="col">
+      <div class="metric" data-speed=".16"><b data-anim="right">4</b>Core services</div>
+      <div class="metric" data-speed=".05"><b data-anim="right">3</b>Specialists</div>
+      <div class="metric" data-speed="-.08"><b data-anim="right">100%</b>Delivery</div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wm" data-wm aria-hidden="true">REVIEWS</div>
+  <div class="wrap"><div class="sh"><h2 data-anim="left">Customer reviews</h2><p data-anim="right" data-d=".15">Worked with us? Rate your experience. Reviews appear after we approve them.</p></div>
+  <div class="rev-wrap">
+    <div><div class="rev-sum" id="revSummary" hidden></div><div class="rev-list" id="revList" aria-live="polite"></div></div>
+    <form class="card" id="rform" data-anim="right">
+      <h3>Leave a review</h3>
+      <div class="rstars" id="rstars" role="radiogroup" aria-label="Your rating"><button type="button" role="radio" aria-checked="false" data-v="1" aria-label="1 star">★</button><button type="button" role="radio" aria-checked="false" data-v="2" aria-label="2 stars">★</button><button type="button" role="radio" aria-checked="false" data-v="3" aria-label="3 stars">★</button><button type="button" role="radio" aria-checked="false" data-v="4" aria-label="4 stars">★</button><button type="button" role="radio" aria-checked="false" data-v="5" aria-label="5 stars">★</button></div>
+      <div class="f2"><label>Name<input name="name" required maxlength="60" placeholder="Your name"></label><label>Company (optional)<input name="company" maxlength="80" placeholder="Your company"></label></div>
+      <label>Your review<textarea name="text" rows="4" required minlength="10" maxlength="800" placeholder="What was it like working with us?"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-p" type="submit">Submit review</button>
+      <div class="toast" id="rmsg" hidden></div>
+    </form>
+  </div></div>
+</section>
+
+<section id="contact">
+  <div class="wm" data-wm aria-hidden="true">CONTACT</div>
+  <div class="wrap contact">
+    <div data-anim="left"><h2>Start a project</h2><p class="lead">Tell us what you need. We reply with the right specialist and a plan.</p>
+      <p><i class="fa-solid fa-envelope"></i> <a href="mailto:abdulhaseeb.cs.work@gmail.com">abdulhaseeb.cs.work@gmail.com</a></p>
+      <p><i class="fa-solid fa-phone"></i> <a href="tel:+923305174366">(+92) 3305174366</a></p>
+      <p><i class="fa-solid fa-location-dot"></i> Wahcantt, Islamabad, Pakistan</p></div>
+    <iframe name="hidden_iframe" title="form target" hidden></iframe>
+    <form class="card" id="cform" data-anim="right" method="POST" target="hidden_iframe" action="https://docs.google.com/forms/d/e/1FAIpQLSfu4I7Qq9L1tViIGDm6NCTyIUR5VJyOx3H_PYCnPzOfSz0Qbw/formResponse">
+      <div class="f2"><label>Name<input name="entry.2005620554" required placeholder="Your name"></label><label>Email<input type="email" name="entry.1045781291" required placeholder="you@example.com"></label></div>
+      <div class="f2"><label>Phone<input type="tel" name="entry.1166974658" required placeholder="+92 300 0000000"></label><label>Location<input name="entry.1065046570" required placeholder="City, country"></label></div>
+      <label>Message<textarea name="entry.839337160" rows="5" required placeholder="Which service do you need, and what are you building?"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-p" type="submit">Send message</button>
+      <div class="toast" id="toast" hidden>Message sent. We will reply soon.</div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap"><img class="foot-logo" data-anim="up" src="images/logo-h-dark.png" alt="SOFTLINK"><br>&copy; <span id="yr"></span> SOFTLINK. All rights reserved.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script defer src="shared.js"></script>
+<script defer src="agency.js"></script>
+<script defer src="chat.js"></script>
+</body>
+</html>

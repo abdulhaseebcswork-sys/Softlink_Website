@@ -1,0 +1,20 @@
+{
+  "name": "softlink-website",
+  "version": "1.0.0",
+  "description": "SOFTLINK studio website and Supabase-powered admin",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/test-system.js",
+    "screenshots:baseline": "node scripts/capture-baseline.js",
+    "screenshots:current": "node scripts/capture-current.js",
+    "setup:admin": "node scripts/setup-admin.js",
+    "migrate:data": "node scripts/migrate-assets-and-data.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "playwright": "^1.50.1"
+  }
+}

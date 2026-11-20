@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Projects | SOFTLINK</title>
+<meta name="description" content="Browse every app, website, video and design project by the SOFTLINK team.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="agency.css">
+<style>.hdr{animation:none}.hdr.sc,.hdr{background:rgba(207,203,248,.88);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}.allp{padding-top:130px;min-height:100vh}@media(max-width:900px){nav{display:flex}nav a:not(:first-child){display:none}}</style>
+</head>
+<body>
+<header class="hdr" id="hdr"><div class="wrap bar">
+  <a class="brand" href="index.html" aria-label="SOFTLINK home"><img src="images/logo-h-light.png" alt="SOFTLINK"></a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#portfolio">Work Done</a><a href="index.html#contact">Contact</a></nav>
+  <a class="btn btn-p" href="index.html#contact">Start a Project</a>
+</div></header>
+<main>
+<section class="allp">
+  <div class="wrap">
+    <div class="sh"><h2>All projects</h2><p>Everything we have built, filtered by service. Every project shows who made it.</p></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    <div class="grid" id="grid"></div>
+    <p class="more"><a class="btn btn-o" href="index.html#portfolio"><i class="fa-solid fa-arrow-left"></i> Back to featured work</a></p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><img class="foot-logo" src="images/logo-h-dark.png" alt="SOFTLINK"><br>&copy; <span id="yr"></span> SOFTLINK. All rights reserved.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script defer src="shared.js"></script>
+<script defer src="chat.js"></script>
+<script defer>
+addEventListener('DOMContentLoaded', async () => {
+  const { api, LABEL, FALLBACK_PROJECTS, normProject, projectCard, emptyMsg, initSliders, playVideos } = window.SL, $ = s => document.querySelector(s);
+  $('#yr').textContent = new Date().getFullYear();
+  let list; try { list = await api('/projects'); } catch (e) { list = FALLBACK_PROJECTS; }
+  if (!list || !list.length) list = FALLBACK_PROJECTS;
+  const all = list.map(normProject);
+  const cat = new URLSearchParams(location.search).get('cat'); let f = LABEL[cat] ? cat : 'all';
+  const draw = () => {
+    document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    const shown = all.filter(p => f === 'all' || p.cat === f);
+    $('#grid').innerHTML = shown.length ? shown.map((p, i) => projectCard(p, i, false)).join('') : emptyMsg('No projects in this category yet.');
+    initSliders && initSliders($('#grid'));
+    playVideos && playVideos($('#grid'));
+  };
+  $('#filters').innerHTML = [['all', 'All Projects'], ...Object.entries(LABEL)].map(([k, v]) => `<button data-f="${k}">${v}</button>`).join('');
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { f = b.dataset.f; draw(); } });
+  draw();
+});
+</script>
+</body>
+</html>
