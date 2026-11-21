@@ -264,41 +264,68 @@
       if (!sb) throw new Error('Authentication service unavailable');
       const cleanName = (name || '').trim();
       const cleanEmail = (email || '').trim().toLowerCase();
-      
-      const res = await sb.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: {
-          data: { full_name: cleanName }
-        }
-      });
-      if (res.error) throw res.error;
 
-      if (res.data?.user) {
-        try {
-          await sb.from('profiles').upsert([{
-            id: res.data.user.id,
-            full_name: cleanName,
-            email: cleanEmail,
-            role: 'customer'
-          }]);
-        } catch (e) {}
-      }
+      let createdViaFunction = false;
 
-      // Automatically sign in immediately if session was not attached
-      if (!res.data?.session) {
-        try {
-          const loginRes = await sb.auth.signInWithPassword({
-            email: cleanEmail,
-            password
-          });
-          if (loginRes.data?.session) {
-            return loginRes.data;
+      // 1. First attempt registration via Netlify function (pre-activates account with email_confirm: true, avoiding email rate limit)
+      try {
+        const res = await fetch('/.netlify/functions/customer-signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cleanName, email: cleanEmail, password })
+        });
+        if (res.ok) {
+          createdViaFunction = true;
+        } else {
+          const body = await res.json().catch(() => ({}));
+          if (body.error && (body.error.toLowerCase().includes('already') || body.error.toLowerCase().includes('registered') || body.error.toLowerCase().includes('exists'))) {
+            throw new Error('An account with this email already exists. Please log in.');
           }
-        } catch (e) {}
+        }
+      } catch (fnErr) {
+        if (fnErr.message && fnErr.message.toLowerCase().includes('already')) {
+          throw fnErr;
+        }
+        // Fallback to client signUp if function was unreachable (e.g. running outside Netlify)
       }
 
-      return res.data;
+      // 2. Client-side fallback if serverless function was not reached
+      if (!createdViaFunction) {
+        const res = await sb.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            data: { full_name: cleanName }
+          }
+        });
+        if (res.error) throw res.error;
+
+        if (res.data?.user) {
+          try {
+            await sb.from('profiles').upsert([{
+              id: res.data.user.id,
+              full_name: cleanName,
+              email: cleanEmail,
+              role: 'customer'
+            }]);
+          } catch (e) {}
+        }
+      }
+
+      // 3. Immediately log in so the session is active and user enters chat without manual email activation
+      const loginRes = await sb.auth.signInWithPassword({
+        email: cleanEmail,
+        password
+      });
+
+      if (loginRes.error) {
+        if (loginRes.error.message && loginRes.error.message.toLowerCase().includes('confirm')) {
+          throw new Error('Account created! Please check your email to confirm before logging in.');
+        }
+        throw loginRes.error;
+      }
+
+      return loginRes.data;
     },
 
     async customerLogin({ email, password }) {

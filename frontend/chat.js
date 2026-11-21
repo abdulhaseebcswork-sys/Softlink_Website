@@ -351,10 +351,7 @@
   function renderChatThread() {
     body.innerHTML = `
       <div class="chat-m" id="cm" aria-live="polite">
-        <div class="chat-note">
-          <i class="fa-solid fa-lock" style="font-size:10px;margin-right:4px"></i> 
-          Your private conversation with Softlink is securely saved.
-        </div>
+        <div class="chat-note"><i class="fa-solid fa-lock" style="font-size:10px;margin-right:4px"></i> Your conversation is private and saved securely.</div>
       </div>
       <form class="chat-f" id="cf">
         <input name="t" maxlength="1000" placeholder="Type a message..." autocomplete="off" aria-label="Message" required autofocus>
@@ -412,13 +409,7 @@
 
     const midAttr = m.id ? ` data-mid="${m.id}"` : '';
     const statusHtml = m.status === 'sending' ? '<small class="msg-status" style="opacity:0.7">Sending...</small>' : '';
-    list.insertAdjacentHTML('beforeend', `
-      <div class="cm ${m.from}"${midAttr}>
-        ${esc(m.text)}
-        <small>${time(m.at)}</small>
-        ${statusHtml}
-      </div>
-    `);
+    list.insertAdjacentHTML('beforeend', `<div class="cm ${m.from}"${midAttr}><span class="cm-body">${esc(m.text)}</span><small class="cm-time">${time(m.at)}</small>${statusHtml}</div>`);
     list.scrollTop = list.scrollHeight;
   }
 
