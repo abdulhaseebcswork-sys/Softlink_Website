@@ -810,6 +810,16 @@ function initSliders(root = document) {
       });
     }
 
+    dots.forEach((dot, dIdx) => {
+      dot.style.cursor = 'pointer';
+      dot.style.pointerEvents = 'auto';
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        goTo(dIdx);
+      });
+    });
+
     let scrollTimer;
     slider.addEventListener('scroll', () => {
       clearTimeout(scrollTimer);

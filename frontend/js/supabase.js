@@ -36,6 +36,84 @@
     return null;
   }
 
+  // Project multiple images map for rich project sliders
+  const PROJECT_IMAGES_MAP = {
+    'Barcelona Taxi Transfer': [
+      'projects/app developer & web developer/Barcelona Taxi Transfer 1.png',
+      'projects/app developer & web developer/Barcelona taxi transfer 2.png',
+      'projects/app developer & web developer/Barcelona Taxi Transfer 3.png'
+    ],
+    'College Alert System': [
+      'projects/app developer & web developer/collage alert app.jpeg',
+      'projects/app developer & web developer/collage alert app 2.jpeg'
+    ],
+    'Five Guys Kitchen Website': [
+      'projects/app developer & web developer/five guys 1.jpeg',
+      'projects/app developer & web developer/five guys 2.jpeg',
+      'projects/app developer & web developer/five guys 3.jpeg'
+    ],
+    'Digital Art Gallery App': [
+      'projects/app developer & web developer/art gallery 1.jpeg',
+      'projects/app developer & web developer/art gallery 2.jpeg'
+    ],
+    'Global Time Zone Pro': [
+      'projects/app developer & web developer/time zone 1.jpeg',
+      'projects/app developer & web developer/time zone 2.jpeg'
+    ],
+    'City Billboard Campaign': [
+      'projects/graphic designer/billboards/bil1.jpg',
+      'projects/graphic designer/billboards/bil2.jpg',
+      'projects/graphic designer/billboards/bil3.jpg',
+      'projects/graphic designer/billboards/bil4.jpg',
+      'projects/graphic designer/billboards/bil5.jpg',
+      'projects/graphic designer/billboards/bil6.jpg',
+      'projects/graphic designer/billboards/bil7.jpg',
+      'projects/graphic designer/billboards/bil8.jpg',
+      'projects/graphic designer/billboards/bil9.jpg',
+      'projects/graphic designer/billboards/bil10.jpg',
+      'projects/graphic designer/billboards/bil12.jpg',
+      'projects/graphic designer/billboards/bil14.jpg',
+      'projects/graphic designer/billboards/bil15.jpg',
+      'projects/graphic designer/billboards/bil16.jpg',
+      'projects/graphic designer/billboards/bil17.jpg',
+      'projects/graphic designer/billboards/bil18.jpg'
+    ],
+    'Fine Dining Restaurant Menu': [
+      'projects/graphic designer/menu-cards/menu1.jpg',
+      'projects/graphic designer/menu-cards/menu2.jpg',
+      'projects/graphic designer/menu-cards/menu3.jpg',
+      'projects/graphic designer/menu-cards/menu4.jpg'
+    ],
+    'Executive Business Card Suite': [
+      'projects/graphic designer/business-cards/bus1.jpg',
+      'projects/graphic designer/business-cards/bus2.jpg',
+      'projects/graphic designer/business-cards/bus3.jpg',
+      'projects/graphic designer/business-cards/bus4.jpg',
+      'projects/graphic designer/business-cards/bus5.jpg',
+      'projects/graphic designer/business-cards/bus6.jpg',
+      'projects/graphic designer/business-cards/bus7.jpg'
+    ],
+    'Corporate Tri-Fold Brochure': [
+      'projects/graphic designer/brochures/br1.jpg',
+      'projects/graphic designer/brochures/br2.jpg'
+    ],
+    'Social Media Promotion Creatives': [
+      'projects/graphic designer/facebook-posts/facebook1.jpg',
+      'projects/graphic designer/facebook-posts/facebook2.jpg',
+      'projects/graphic designer/facebook-posts/facebook4.jpg',
+      'projects/graphic designer/facebook-posts/facebook5.jpg',
+      'projects/graphic designer/facebook-posts/facebook6.png',
+      'projects/graphic designer/facebook-posts/facebook7.jpg',
+      'projects/graphic designer/facebook-posts/facebook8.jpg',
+      'projects/graphic designer/facebook-posts/facebook9.jpg'
+    ],
+    'Event Roll-Up Standee Banners': [
+      'projects/graphic designer/standies/sta1.jpg',
+      'projects/graphic designer/standies/sta2.jpg',
+      'projects/graphic designer/standies/sta3.jpg'
+    ]
+  };
+
   // Helper to build storage public URL
   function publicMediaUrl(pathOrUrl) {
     if (!pathOrUrl) return '';
@@ -67,18 +145,29 @@
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return (data || []).map(p => ({
-        id: p.id,
-        cat: p.cat,
-        title: p.title,
-        desc: p.description || '',
-        tags: p.tags || [],
-        image: publicMediaUrl(p.image_path),
-        video: publicMediaUrl(p.video_path),
-        featured: !!p.featured,
-        sample: !!p.is_sample,
-        createdAt: p.created_at
-      }));
+      return (data || []).map(p => {
+        let imgs = [];
+        if (Array.isArray(p.images) && p.images.length > 0) {
+          imgs = p.images.map(publicMediaUrl);
+        } else if (PROJECT_IMAGES_MAP[p.title]) {
+          imgs = PROJECT_IMAGES_MAP[p.title].map(publicMediaUrl);
+        } else if (p.image_path) {
+          imgs = [publicMediaUrl(p.image_path)];
+        }
+        return {
+          id: p.id,
+          cat: p.cat,
+          title: p.title,
+          desc: p.description || '',
+          tags: p.tags || [],
+          image: imgs[0] || '',
+          images: imgs,
+          video: publicMediaUrl(p.video_path),
+          featured: !!p.featured,
+          sample: !!p.is_sample,
+          createdAt: p.created_at
+        };
+      });
     },
 
     async getClients() {
@@ -156,6 +245,110 @@
         throw new Error(error.message || 'Could not send inquiry.');
       }
       return data || { ok: true, id: 'INQ-OK' };
+    },
+
+    // Customer Authentication & Private Session Management
+    async getCurrentCustomer() {
+      const sb = getSupabase();
+      if (!sb) return null;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        return session?.user || null;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    async customerSignUp({ name, email, password }) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('Authentication service unavailable');
+      const cleanName = (name || '').trim();
+      const cleanEmail = (email || '').trim().toLowerCase();
+      
+      const { data, error } = await sb.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: { full_name: cleanName }
+        }
+      });
+      if (error) throw error;
+
+      if (data?.user) {
+        try {
+          await sb.from('profiles').upsert([{
+            id: data.user.id,
+            full_name: cleanName,
+            email: cleanEmail,
+            role: 'customer'
+          }]);
+        } catch (e) {}
+      }
+      return data;
+    },
+
+    async customerLogin({ email, password }) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('Authentication service unavailable');
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: cleanEmail,
+        password
+      });
+      if (error) throw error;
+      return data;
+    },
+
+    async customerResetPassword(email) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('Authentication service unavailable');
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const { data, error } = await sb.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) throw error;
+      return data;
+    },
+
+    async customerLogout() {
+      const sb = getSupabase();
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      localStorage.removeItem('sl_chat');
+    },
+
+    async getOrCreateCustomerSession(user) {
+      const sb = getSupabase();
+      if (!sb || !user) return null;
+      
+      // Look up existing session for this specific customer
+      const { data: existing, error } = await sb
+        .from('chat_sessions')
+        .select('*')
+        .eq('visitor_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (existing && existing.length > 0) {
+        return existing[0];
+      }
+
+      // Create new private session tied to this customer's user.id
+      const name = user.user_metadata?.full_name || user.email.split('@')[0];
+      const { data: created, error: createErr } = await sb
+        .from('chat_sessions')
+        .insert([{
+          visitor_id: user.id,
+          name: name.slice(0, 60),
+          email: (user.email || '').slice(0, 120),
+          status: 'open'
+        }])
+        .select()
+        .single();
+
+      if (createErr) throw createErr;
+      return created;
     },
 
     // Chat operations (Visitor)

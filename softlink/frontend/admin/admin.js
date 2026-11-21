@@ -11,7 +11,7 @@ if (!sessionStorage.getItem('sl_admin')) {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const asset = u => !u ? '' : /^https?:\/\//.test(u) ? u : u.startsWith('/uploads/') ? (API + u) : ('../' + u);
+const asset = u => !u ? '' : /^https?:\/\//.test(u) ? u : u.startsWith('/uploads/') ? (API + u) : ('https://softlink.website/' + u.replace(/^\.\.\//, ''));
 const date = iso => iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 const LABEL = { mobile: 'Mobile App', web: 'Website', video: 'Video Editing', design: 'Graphic Design' };
 const OWNER = { mobile: 'Developer', web: 'Developer', video: 'Video Editor', design: 'Graphic Designer' };
@@ -565,17 +565,133 @@ VIEWS.dashboard = async () => {
 };
 
 /* ---- portfolio projects ---- */
+let projectSearchQuery = '';
+let projectActiveCategory = 'all';
+
 VIEWS.projects = async () => {
   const list = await api('/projects');
   const feat = {};
   list.filter(p => p.featured).forEach(p => { const o = OWNER[p.cat]; feat[o] = (feat[o] || 0) + 1; });
   const info = ['Developer', 'Video Editor', 'Graphic Designer'].map(o => `${o}: <b>${feat[o] || 0}</b>/3 featured${(feat[o] || 0) > 3 ? ' (only the newest 3 show on the home page)' : ''}`).join(' &nbsp;·&nbsp; ');
-  $('#view').innerHTML = `<div class="bar"><button class="btn p" id="add">+ Add project</button><span class="muted">The home page shows 3 featured projects per team member. All others appear under "Show other projects".</span></div>
-  <p class="muted" style="margin-bottom:12px">${info}</p>
-  <div class="card tw"><table><thead><tr><th></th><th>Project</th><th>Service</th><th>Flags</th><th></th></tr></thead><tbody>${list.map(p => `<tr><td>${p.video ? '<span class="chip">video</span>' : p.image ? `<img class="thumb" src="${esc(asset(p.image))}" alt="">` : '<div class="thumb"></div>'}</td>
-    <td><b>${esc(p.title)}</b><div class="muted">${esc(p.desc).slice(0, 80)}</div></td><td>${LABEL[p.cat]}<div class="muted">${OWNER[p.cat]}</div></td>
-    <td>${p.featured ? '<span class="chip star">Featured</span> ' : ''}${p.sample ? '<span class="chip warn">Sample</span>' : ''}</td>
-    <td class="act"><button class="btn s" data-e="${p.id}">Edit</button><button class="btn s d" data-d="${p.id}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No projects yet.</td></tr>'}</tbody></table></div>`;
+
+  $('#view').innerHTML = `
+    <div class="bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn p" id="add">+ Add project</button>
+      </div>
+      <div class="proj-search-container" style="position:relative;min-width:260px;max-width:380px;flex:1">
+        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-size:14px">🔍</span>
+        <input type="text" id="projSearchInput" placeholder="Search projects by name..." value="${esc(projectSearchQuery)}"
+          style="width:100%;padding:10px 36px 10px 36px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:14px;outline:none"
+          autocomplete="off">
+        <button id="projSearchClear" type="button" aria-label="Clear search"
+          style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mut);cursor:pointer;font-size:13px;padding:3px 7px;border-radius:50%;${projectSearchQuery ? '' : 'display:none'}">✕</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="projCatFilters">
+        <button class="btn s ${projectActiveCategory === 'all' ? 'p' : ''}" data-cat="all">All (${list.length})</button>
+        ${Object.entries(LABEL).map(([k, v]) => {
+          const count = list.filter(p => p.cat === k).length;
+          return `<button class="btn s ${projectActiveCategory === k ? 'p' : ''}" data-cat="${k}">${v} (${count})</button>`;
+        }).join('')}
+      </div>
+      <p class="muted" style="margin:0;font-size:12px">${info}</p>
+    </div>
+
+    <div class="card tw">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Project</th>
+            <th>Service</th>
+            <th>Flags</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="projTableBody"></tbody>
+      </table>
+    </div>
+  `;
+
+  function renderRows() {
+    const q = projectSearchQuery.trim().toLowerCase();
+    const filtered = list.filter(p => {
+      const matchCat = projectActiveCategory === 'all' || p.cat === projectActiveCategory;
+      const matchName = !q || (p.title && p.title.toLowerCase().includes(q));
+      return matchCat && matchName;
+    });
+
+    const tb = $('#projTableBody');
+    if (!tb) return;
+
+    if (!filtered.length) {
+      tb.innerHTML = `<tr><td colspan="5" class="empty" style="text-align:center;padding:36px 16px">${q ? 'No projects found.' : 'No projects yet.'}</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = filtered.map(p => `
+      <tr>
+        <td>${p.video ? '<span class="chip">video</span>' : p.image ? `<img class="thumb" src="${esc(asset(p.image))}" alt="">` : '<div class="thumb"></div>'}</td>
+        <td><b>${esc(p.title)}</b><div class="muted">${esc(p.desc || '').slice(0, 80)}</div></td>
+        <td>${LABEL[p.cat]}<div class="muted">${OWNER[p.cat]}</div></td>
+        <td>${p.featured ? '<span class="chip star">Featured</span> ' : ''}${p.sample ? '<span class="chip warn">Sample</span>' : ''}</td>
+        <td class="act">
+          <button class="btn s" data-e="${p.id}">Edit</button>
+          <button class="btn s d" data-d="${p.id}">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // Bind Edit and Delete handlers
+    $$('[data-e]', tb).forEach(b => b.onclick = () => modal('Edit project', form(list.find(p => p.id === b.dataset.e)), save(b.dataset.e)));
+    $$('[data-d]', tb).forEach(b => b.onclick = () => confirmDo('Delete this project permanently?', async () => { 
+      await api('/projects/' + b.dataset.d, { method: 'DELETE' }); 
+      flash('Deleted'); 
+      VIEWS.projects(); 
+    }));
+  }
+
+  renderRows();
+
+  // Search input handler with debounce
+  const sInput = $('#projSearchInput');
+  const sClear = $('#projSearchClear');
+  let searchTimer;
+
+  if (sInput) {
+    sInput.oninput = (e) => {
+      clearTimeout(searchTimer);
+      projectSearchQuery = e.target.value;
+      if (sClear) sClear.style.display = projectSearchQuery ? 'block' : 'none';
+      searchTimer = setTimeout(renderRows, 120);
+    };
+  }
+
+  if (sClear) {
+    sClear.onclick = () => {
+      projectSearchQuery = '';
+      if (sInput) {
+        sInput.value = '';
+        sInput.focus();
+      }
+      sClear.style.display = 'none';
+      renderRows();
+    };
+  }
+
+  // Category filter buttons
+  $$('#projCatFilters button').forEach(b => {
+    b.onclick = () => {
+      projectActiveCategory = b.dataset.cat;
+      $$('#projCatFilters button').forEach(btn => btn.classList.remove('p'));
+      b.classList.add('p');
+      renderRows();
+    };
+  });
+
   const form = p => `<label>Title<input name="title" required maxlength="120" value="${esc(p?.title)}"></label>
     <label>Service<select name="cat">${Object.entries(LABEL).map(([k, v]) => `<option value="${k}" ${p?.cat === k ? 'selected' : ''}>${v} (${OWNER[k]})</option>`).join('')}</select></label>
     <label>Description<textarea name="desc" rows="3" maxlength="600">${esc(p?.desc)}</textarea></label>
@@ -587,8 +703,6 @@ VIEWS.projects = async () => {
     <button class="btn p" type="submit">Save project</button>`;
   const save = id => async (fd) => { await api(id ? '/projects/' + id : '/projects', { method: id ? 'PUT' : 'POST', form: fd }); closeModal(); flash('Project saved'); VIEWS.projects(); };
   $('#add').onclick = () => modal('Add project', form(), save());
-  $$('[data-e]').forEach(b => b.onclick = () => modal('Edit project', form(list.find(p => p.id === b.dataset.e)), save(b.dataset.e)));
-  $$('[data-d]').forEach(b => b.onclick = () => confirmDo('Delete this project permanently?', async () => { await api('/projects/' + b.dataset.d, { method: 'DELETE' }); flash('Deleted'); VIEWS.projects(); }));
 };
 
 /* ---- company logos ("We worked with these companies") ---- */
@@ -710,7 +824,18 @@ VIEWS.chats = async () => {
 let lastSig = '';
 async function drawList() {
   const list = await api('/chats'), el = $('#cl'); if (!el) return;
-  el.innerHTML = list.map(c => `<button class="ci ${c.id === activeChat ? 'on' : ''}" data-c="${c.id}"><b>${esc(c.name)} ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</b><span>${c.status === 'closed' ? '[closed] ' : ''}${esc(c.last)}</span></button>`).join('') || '<div class="empty">No chats yet. Visitors can start one from the chat button on your website.</div>';
+  el.innerHTML = list.map(c => `
+    <button class="ci ${c.id === activeChat ? 'on' : ''}" data-c="${c.id}" style="padding:12px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <b>${esc(c.name)}</b>
+        ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:4px;word-break:break-all">${esc(c.email || 'No email')}</div>
+      <span style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+        ${c.status === 'closed' ? '<span style="color:var(--bad)">[closed]</span> ' : ''}${esc(c.last || 'No messages yet')}
+      </span>
+    </button>
+  `).join('') || '<div class="empty">No chats yet. Visitors can start one from the chat button on your website.</div>';
   $$('[data-c]', el).forEach(b => b.onclick = () => { activeChat = b.dataset.c; lastSig = ''; openChat(activeChat); });
   badges();
 }
@@ -719,9 +844,23 @@ async function openChat(id, quiet) {
   const c = await api('/chats/' + id), ct = $('#ct'); if (!ct) return;
   const sig = c.id + c.status + c.messages.length; if (quiet && sig === lastSig) return; lastSig = sig;
   const keepInput = $('#cin') ? $('#cin').value : '';
-  ct.innerHTML = `<div class="cth"><b>${esc(c.name)}</b><span class="muted sp">${esc(c.email)}</span><button class="btn s" id="cc">${c.status === 'open' ? 'Close chat' : 'Reopen'}</button><button class="btn s d" id="cd">Delete</button></div>
-   <div class="cmsgs" id="cmm">${c.messages.map(m => `<div class="bub ${m.from}">${esc(m.text)}<small>${date(m.at)}</small></div>`).join('')}</div>
-   <form class="cform" id="cfm"><input id="cin" placeholder="Type your reply..." maxlength="1000" autocomplete="off"><button class="btn p" type="submit">Send</button></form>`;
+  ct.innerHTML = `
+    <div class="cth" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <b style="font-size:1.1rem;display:block">${esc(c.name)}</b>
+        <span class="muted sp" style="font-size:13px">${esc(c.email || 'No email')}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn s" id="cc">${c.status === 'open' ? 'Close chat' : 'Reopen'}</button>
+        <button class="btn s d" id="cd">Delete</button>
+      </div>
+    </div>
+    <div class="cmsgs" id="cmm">${c.messages.map(m => `<div class="bub ${m.from}">${esc(m.text)}<small>${date(m.at)}</small></div>`).join('')}</div>
+    <form class="cform" id="cfm">
+      <input id="cin" placeholder="Type your reply..." maxlength="1000" autocomplete="off" autofocus>
+      <button class="btn p" type="submit">Send Reply</button>
+    </form>
+  `;
   $('#cin').value = keepInput; const m = $('#cmm'); m.scrollTop = m.scrollHeight;
   $('#cfm').onsubmit = e => { e.preventDefault(); const t = $('#cin').value.trim(); if (!t) return; run(async () => { await api(`/chats/${id}/messages`, { method: 'POST', body: { text: t } }); $('#cin').value = ''; lastSig = ''; await openChat(id); drawList(); }); };
   $('#cc').onclick = () => run(async () => { await api('/chats/' + id, { method: 'PATCH', body: { status: c.status === 'open' ? 'closed' : 'open' } }); lastSig = ''; openChat(id); drawList(); });
