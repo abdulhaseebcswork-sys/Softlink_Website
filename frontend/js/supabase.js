@@ -265,26 +265,40 @@
       const cleanName = (name || '').trim();
       const cleanEmail = (email || '').trim().toLowerCase();
       
-      const { data, error } = await sb.auth.signUp({
+      const res = await sb.auth.signUp({
         email: cleanEmail,
         password,
         options: {
           data: { full_name: cleanName }
         }
       });
-      if (error) throw error;
+      if (res.error) throw res.error;
 
-      if (data?.user) {
+      if (res.data?.user) {
         try {
           await sb.from('profiles').upsert([{
-            id: data.user.id,
+            id: res.data.user.id,
             full_name: cleanName,
             email: cleanEmail,
             role: 'customer'
           }]);
         } catch (e) {}
       }
-      return data;
+
+      // Automatically sign in immediately if session was not attached
+      if (!res.data?.session) {
+        try {
+          const loginRes = await sb.auth.signInWithPassword({
+            email: cleanEmail,
+            password
+          });
+          if (loginRes.data?.session) {
+            return loginRes.data;
+          }
+        } catch (e) {}
+      }
+
+      return res.data;
     },
 
     async customerLogin({ email, password }) {

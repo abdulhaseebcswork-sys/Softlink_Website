@@ -95,7 +95,10 @@
           </div>
           <div class="chat-field">
             <label>Password</label>
-            <input name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+            <div class="chat-pwd-wrap" style="position:relative;display:flex;align-items:center">
+              <input name="password" type="password" autocomplete="current-password" required placeholder="Your password" style="width:100%;padding-right:38px">
+              <button type="button" class="chat-pwd-toggle" aria-label="Toggle password visibility" style="position:absolute;right:10px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:4px">👁️</button>
+            </div>
           </div>
           <div style="display:flex;justify-content:flex-end">
             <button type="button" class="chat-link-btn" id="linkForgot">Forgot Password?</button>
@@ -119,11 +122,17 @@
           </div>
           <div class="chat-field">
             <label>Password</label>
-            <input name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+            <div class="chat-pwd-wrap" style="position:relative;display:flex;align-items:center">
+              <input name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters" style="width:100%;padding-right:38px">
+              <button type="button" class="chat-pwd-toggle" aria-label="Toggle password visibility" style="position:absolute;right:10px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:4px">👁️</button>
+            </div>
           </div>
           <div class="chat-field">
             <label>Confirm Password</label>
-            <input name="confirm_password" type="password" autocomplete="new-password" required minlength="6" placeholder="Confirm your password">
+            <div class="chat-pwd-wrap" style="position:relative;display:flex;align-items:center">
+              <input name="confirm_password" type="password" autocomplete="new-password" required minlength="6" placeholder="Confirm your password" style="width:100%;padding-right:38px">
+              <button type="button" class="chat-pwd-toggle" aria-label="Toggle password visibility" style="position:absolute;right:10px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:4px">👁️</button>
+            </div>
           </div>
           <div class="chat-err" id="authErr" ${initialMsg && !isSuccess ? '' : 'hidden'}>${esc(initialMsg)}</div>
           <button type="submit" class="chat-submit-btn" id="signupSubmitBtn">Create Account & Chat</button>
@@ -151,6 +160,17 @@
         ${formContent}
       </div>
     `;
+
+    // Wire up password visibility toggles (Show/Hide Password)
+    $$('.chat-pwd-toggle', body).forEach(btn => {
+      btn.onclick = () => {
+        const inp = btn.previousElementSibling;
+        if (!inp) return;
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? '🙈' : '👁️';
+      };
+    });
 
     // Tab buttons
     const btnL = $('#tabBtnLogin');
@@ -245,6 +265,15 @@
           if (user) {
             await initChatThread();
           } else {
+            // Attempt instant login
+            try {
+              await window.SL_SUPABASE.customerLogin({ email, password });
+              const u2 = await refreshCustomerAuth();
+              if (u2) {
+                await initChatThread();
+                return;
+              }
+            } catch (le) {}
             showAuthScreen('login', 'Account created! Please log in to start chatting.', true);
           }
         } catch (err) {
