@@ -3,22 +3,22 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Login | SOFTLINK</title><meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body class="login-body">
 <form class="login card" id="lf">
-  <img src="../images/logo-h-light.png" alt="SOFTLINK" height="46">
+  <img src="images/logo-h-light.png" alt="SOFTLINK" height="46">
   <h1>Admin login</h1>
-  <label>Username<input name="username" autocomplete="username" required autofocus placeholder="admin@softlink.com"></label>
+  <label>Username<input name="username" autocomplete="username" required autofocus placeholder="admin@softlink.website"></label>
   <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
   <div class="msg bad" id="err" hidden></div>
   <button class="btn p" type="submit">Log in</button>
-  <a class="back" href="../index.html">&larr; Back to website</a>
+  <a class="back" href="https://softlink.website">&larr; Back to website</a>
 </form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-<script src="../config.js"></script>
-<script src="../supabase.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 <script>
 const API = (window.SL_CONFIG && window.SL_CONFIG.API ? window.SL_CONFIG.API : '').replace(/\/$/, '');
 if (sessionStorage.getItem('sl_admin')) location.replace('index.html');

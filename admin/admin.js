@@ -11,7 +11,7 @@ if (!sessionStorage.getItem('sl_admin')) {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const asset = u => !u ? '' : /^https?:\/\//.test(u) ? u : u.startsWith('/uploads/') ? (API + u) : ('../' + u);
+const asset = u => !u ? '' : /^https?:\/\//.test(u) ? u : u.startsWith('/uploads/') ? (API + u) : ('https://softlink.website/' + u.replace(/^\.\.\//, ''));
 const date = iso => iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 const LABEL = { mobile: 'Mobile App', web: 'Website', video: 'Video Editing', design: 'Graphic Design' };
 const OWNER = { mobile: 'Developer', web: 'Developer', video: 'Video Editor', design: 'Graphic Designer' };

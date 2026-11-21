@@ -1,4 +1,4 @@
-# Netlify configuration for SOFTLINK Admin Dashboard (e.g. admin.softlink.com)
+# Netlify configuration for SOFTLINK Admin Dashboard (e.g. admin.softlink.website)
 [build]
   publish = "."
 
@@ -11,7 +11,37 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 [[redirects]]
-  from = "/*"
+  from = "/dashboard"
   to = "/index.html"
   status = 200
-  conditions = {Role = ["admin"]}
+
+[[redirects]]
+  from = "/chats"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/inquiries"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/projects"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/earnings"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reviews"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
+  to = "/index.html"
+  status = 200
+
