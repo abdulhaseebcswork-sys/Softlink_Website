@@ -482,8 +482,11 @@ async function api(path, { method = 'GET', body, form } = {}) {
       }
 
     } catch (e) {
-      console.warn('Supabase admin request fallback:', e.message);
-      // Fall through to traditional backend if Supabase returned error or not seeded
+      const msg = String(e?.message || e || 'Supabase request failed');
+      if (/live_projects/i.test(msg) && /schema cache|does not exist|not find/i.test(msg)) {
+        throw new Error('Table "live_projects" not found in Supabase. Run database/live-projects.sql in Supabase SQL Editor.');
+      }
+      throw new Error(msg);
     }
   }
 
