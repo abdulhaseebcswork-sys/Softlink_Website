@@ -149,6 +149,41 @@ async function api(path, { method = 'GET', body, form } = {}) {
         return { ok: true };
       }
 
+      // Live Projects (External Live Preview Links)
+      if (p === '/live-projects' && method === 'GET') {
+        const { data, error } = await sb.from('live_projects').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+        if (error) throw error;
+        return (data || []).map(lp => ({
+          id: lp.id,
+          title: lp.title,
+          url: lp.url,
+          category: lp.category || 'Website',
+          description: lp.description || '',
+          createdAt: lp.created_at
+        }));
+      }
+
+      if (p === '/live-projects' && method === 'POST') {
+        const title = (body?.title || '').trim().slice(0, 120);
+        let url = (body?.url || '').trim();
+        if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+        if (!title) throw new Error('Project title is required.');
+        if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url)) throw new Error('Please enter a valid live URL (e.g. https://example.com).');
+        const category = (body?.category || 'Website').trim().slice(0, 60) || 'Website';
+        const description = (body?.description || '').trim().slice(0, 400);
+        const { data, error } = await sb.from('live_projects').insert([{ title, url, category, description }]).select().single();
+        if (error) throw error;
+        return data;
+      }
+
+      const lpIdMatch = p.match(/^\/live-projects\/([^/]+)$/);
+      if (lpIdMatch && method === 'DELETE') {
+        const id = lpIdMatch[1];
+        const { error } = await sb.from('live_projects').delete().eq('id', id);
+        if (error) throw error;
+        return { ok: true };
+      }
+
       // Company Logos (Clients)
       if (p === '/clients' && method === 'GET') {
         const { data, error } = await sb.from('clients').select('*').order('created_at', { ascending: true });
@@ -513,6 +548,7 @@ const TABS = [
   ['chats', 'Chats'],
   ['inquiries', 'Inquiries'],
   ['projects', 'Portfolio Projects'],
+  ['live-projects', 'Live Projects'],
   ['clients', 'Company Logos'],
   ['orders', 'Client Projects'],
   ['earnings', 'Earnings'],
@@ -704,6 +740,45 @@ VIEWS.projects = async () => {
     <button class="btn p" type="submit">Save project</button>`;
   const save = id => async (fd) => { await api(id ? '/projects/' + id : '/projects', { method: id ? 'PUT' : 'POST', form: fd }); closeModal(); flash('Project saved'); VIEWS.projects(); };
   $('#add').onclick = () => modal('Add project', form(), save());
+};
+
+/* ---- live projects (clickable live preview links) ---- */
+VIEWS['live-projects'] = async () => {
+  const list = await api('/live-projects');
+  $('#view').innerHTML = `<div class="bar"><p class="muted">${list.length} live project link(s) shown in the "Live Projects" section on the website.</p><button class="btn p" id="addLive">+ Add live project</button></div>
+    <div class="card tbl"><table><thead><tr><th>Project</th><th>Category</th><th>Live Link</th><th>Added</th><th></th></tr></thead>
+    <tbody>${list.map(lp => `<tr>
+      <td><b>${esc(lp.title)}</b>${lp.description ? `<br><span class="muted">${esc(lp.description)}</span>` : ''}</td>
+      <td><span class="chip">${esc(lp.category || 'Website')}</span></td>
+      <td><a href="${esc(lp.url)}" target="_blank" rel="noopener noreferrer">${esc(lp.url)} ↗</a></td>
+      <td class="muted">${date(lp.createdAt)}</td>
+      <td class="act"><button class="btn s d" data-d="${lp.id}">Remove</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty">No live projects added yet. Click "+ Add live project" to add one.</td></tr>'}</tbody></table></div>`;
+
+  $$('[data-d]').forEach(b => b.onclick = () => confirmDo('Remove this live project link from the website?', async () => {
+    await api('/live-projects/' + b.dataset.d, { method: 'DELETE' });
+    flash('Live project removed');
+    VIEWS['live-projects']();
+  }));
+
+  $('#addLive').onclick = () => modal('Add live project', `
+    <label>Project Title<input name="title" required maxlength="120" placeholder="e.g. Barcelona Taxi Transfer"></label>
+    <label>Live Project URL<input name="url" type="url" required placeholder="https://example.com"></label>
+    <label>Category<select name="category">
+      <option value="Website">Website</option>
+      <option value="Web App">Web App</option>
+      <option value="Mobile App">Mobile App</option>
+      <option value="E-Commerce">E-Commerce</option>
+      <option value="Design">Design</option>
+    </select></label>
+    <label>Short Description (optional)<textarea name="description" rows="2" maxlength="400" placeholder="Brief summary shown on the live preview card..."></textarea></label>
+    <button class="btn p" type="submit">Add live project</button>
+  `, async fd => {
+    await api('/live-projects', { method: 'POST', body: Object.fromEntries(fd) });
+    closeModal();
+    flash('Live project added');
+    VIEWS['live-projects']();
+  });
 };
 
 /* ---- company logos ("We worked with these companies") ---- */

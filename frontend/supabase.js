@@ -170,6 +170,28 @@
       });
     },
 
+    async getLiveProjects() {
+      const sb = getSupabase();
+      if (!sb) return [];
+      const { data, error } = await sb
+        .from('live_projects')
+        .select('id, title, url, category, description, sort_order, created_at')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.warn('Live projects query failed:', error.message);
+        return [];
+      }
+      return (data || []).map(lp => ({
+        id: lp.id,
+        title: lp.title,
+        url: lp.url,
+        category: lp.category || 'Website',
+        description: lp.description || '',
+        createdAt: lp.created_at
+      }));
+    },
+
     async getClients() {
       const sb = getSupabase();
       if (!sb) return null;

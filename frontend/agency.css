@@ -391,3 +391,19 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--p);backg
   *,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .mq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 }
+
+
+/* Live Projects Section */
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:24px}
+.live-card{padding:24px;display:flex;flex-direction:column;gap:14px;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s}
+.live-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -22px rgba(63,58,158,.28)}
+.live-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:#059669;background:rgba(16,185,129,.12);padding:4px 10px;border-radius:99px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.22);animation:livePulse 2s infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
+.live-card h3{font-size:1.25rem;line-height:1.3}
+.live-title-link{color:inherit;text-decoration:none}
+.live-title-link:hover{color:var(--p)}
+.live-desc{color:var(--mut);font-size:.94rem;line-height:1.6}
+.live-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.live-host{font-size:.84rem;color:var(--mut);display:inline-flex;align-items:center;gap:6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

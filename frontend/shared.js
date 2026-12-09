@@ -80,6 +80,10 @@ async function api(path, opts = {}) {
           const list = await sbApi.getReviews();
           return list || [];
         }
+        if (p === '/live-projects') {
+          const list = await sbApi.getLiveProjects();
+          return list || [];
+        }
         const msgMatch = p.match(/^\/chat\/sessions\/([^/]+)\/messages$/);
         if (msgMatch) {
           const sess = await sbApi.getChatSession(msgMatch[1]);
@@ -93,6 +97,7 @@ async function api(path, opts = {}) {
       const p = path.split('?')[0];
       if (p === '/projects') return FALLBACK_PROJECTS;
       if (p === '/clients') return FALLBACK_CLIENTS;
+      if (p === '/live-projects') return [];
       if (p === '/reviews') return [];
     }
   }
@@ -1282,6 +1287,36 @@ function renderFooter(container) {
   </div>`;
 }
 
+const safeHttpUrl = u => {
+  const s = String(u || '').trim();
+  if (!/^https?:\/\//i.test(s)) return '';
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+};
+
+function liveProjectCard(p, i = 0) {
+  const href = safeHttpUrl(p.url);
+  if (!href) return '';
+  let host = href;
+  try { host = new URL(href).hostname.replace(/^www\./, ''); } catch {}
+  return `<article class="card live-card" data-anim="up" data-d="${((i % 3) * .08).toFixed(2)}">
+    <div class="live-top">
+      <span class="chip g">${esc(p.category || 'Website')}</span>
+      <span class="live-badge"><i class="live-dot" aria-hidden="true"></i> Live</span>
+    </div>
+    <h3><a class="live-title-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a></h3>
+    ${p.description ? `<p class="live-desc">${esc(p.description)}</p>` : ''}
+    <div class="live-foot">
+      <span class="live-host" title="${esc(href)}"><i class="fa-solid fa-globe" aria-hidden="true"></i> ${esc(host)}</span>
+      <a class="btn btn-p btn-sm live-open" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Preview Live <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+    </div>
+  </article>`;
+}
+
 const emptyMsg = t => `<p class="empty">${t}</p>`;
 window.SL = {
   esc, asset, toWebp, videoPoster, imgTag, api,
@@ -1289,7 +1324,7 @@ window.SL = {
   SERVICE_SELECT_OPTIONS, SERVICE_PARAM_MAP, BUDGET_GROUPS,
   PROCESS_STEPS, FAQ_ITEMS,
   FALLBACK_PROJECTS, FALLBACK_CLIENTS,
-  ph, normProject, projectCard, emptyMsg,
+  ph, normProject, projectCard, liveProjectCard, emptyMsg,
   initSliders, initVideoPlayers, playVideos,
   openProjectModal, closeProjectModal,
   renderBudgetOptions, renderServiceOptions, bindLeadForm, renderFooter

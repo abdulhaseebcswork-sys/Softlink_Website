@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const {
   TEAM, SERVICES, LABEL, SVC, OWNER,
   PROCESS_STEPS, FAQ_ITEMS,
-  esc, asset, imgTag, api, ph, normProject, projectCard, emptyMsg,
+  esc, asset, imgTag, api, ph, normProject, projectCard, liveProjectCard, emptyMsg,
   FALLBACK_PROJECTS, FALLBACK_CLIENTS,
   initSliders, initVideoPlayers, bindLeadForm
 } = window.SL;
@@ -183,15 +183,23 @@ function renderReviews(list) {
   box.innerHTML = list.map(r => `<article class="rev">${stars(r.rating)}<p>${esc(r.text)}</p><div class="rev-by"><b>${esc(r.name)}</b>${r.company ? `<span>${esc(r.company)}</span>` : ''}</div></article>`).join('');
 }
 
+function renderLiveProjects(list) {
+  const grid = $('#liveGrid');
+  if (!grid) return;
+  const items = (list || []).map((p, i) => liveProjectCard(p, i)).filter(Boolean);
+  grid.innerHTML = items.length ? items.join('') : emptyMsg('Live project previews will appear here soon.');
+}
+
 async function loadData() {
   renderGrid();
-  const [p, c, r] = await Promise.all([api('/projects'), api('/clients'), api('/reviews')].map(x => x.catch(() => null)));
+  const [p, c, r, lp] = await Promise.all([api('/projects'), api('/clients'), api('/reviews'), api('/live-projects')].map(x => x.catch(() => null)));
   if (p && p.length) {
     PROJECTS = p.map(normProject);
     renderGrid();
   }
   renderClients(c || FALLBACK_CLIENTS);
   renderReviews(r || []);
+  renderLiveProjects(lp || []);
 }
 
 /* ----- Individual Profiles Tabs ----- */
