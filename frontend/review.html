@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave a Review | SOFTLINK</title>
+<meta name="description" content="Worked with SOFTLINK on an app, website, video, or brand design? Share your honest feedback.">
+<link rel="canonical" href="https://softlink.website/review.html">
+<meta property="og:title" content="Leave a Review | SOFTLINK">
+<meta property="og:description" content="Share your experience working with SOFTLINK.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://softlink.website/review.html">
+<meta property="og:image" content="https://softlink.website/images/og-cover.png">
+<meta name="theme-color" content="#3F3A9E">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="agency.css">
+<script src="config.js"></script>
+<script>
+window.SL_INIT_META_PIXEL = function () {
+  if (window._slPixelLoaded) return;
+  try { if (localStorage.getItem('sl_cookie_consent') !== 'accepted') return; } catch (e) { return; }
+  var pixelId = (window.SL_CONFIG && window.SL_CONFIG.META_PIXEL_ID) || '[PIXEL ID]';
+  if (!pixelId || pixelId.indexOf('[') !== -1) return;
+  window._slPixelLoaded = true;
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', pixelId);
+  fbq('track', 'PageView');
+};
+window.SL_INIT_META_PIXEL();
+</script>
+</head>
+<body>
+<header class="hdr solid" id="hdr"><div class="wrap bar">
+  <a class="brand" href="index.html" aria-label="SOFTLINK home"><img src="images/logo-h-light.png" alt="SOFTLINK" width="160" height="44"></a>
+  <nav id="nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="index.html#services">Services</a>
+    <a href="projects.html">Work Done</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+  <a class="btn btn-p" href="https://calendly.com/abdulhaseeb-cs-work/30min" target="_blank" rel="noopener" data-calendly-open>Book a Free Call</a>
+  <button id="burger" type="button" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+</div></header>
+
+<main>
+<section class="page-hero" style="padding-bottom:96px;min-height:80vh">
+  <div class="wrap">
+    <div class="sh">
+      <h1>Leave a Client Review</h1>
+      <p>Worked with our team? Share your experience below. Approved reviews are published on our homepage.</p>
+    </div>
+    <form class="card" id="rform" style="max-width:680px" novalidate>
+      <h3>Rate your experience</h3>
+      <div class="rstars" id="rstars" role="radiogroup" aria-label="Your rating">
+        <button type="button" role="radio" aria-checked="false" data-v="1" aria-label="1 star">&#9733;</button>
+        <button type="button" role="radio" aria-checked="false" data-v="2" aria-label="2 stars">&#9733;</button>
+        <button type="button" role="radio" aria-checked="false" data-v="3" aria-label="3 stars">&#9733;</button>
+        <button type="button" role="radio" aria-checked="false" data-v="4" aria-label="4 stars">&#9733;</button>
+        <button type="button" role="radio" aria-checked="false" data-v="5" aria-label="5 stars">&#9733;</button>
+      </div>
+      <div class="f2">
+        <label>Name *<input name="name" required minlength="2" maxlength="60" placeholder="Your name"></label>
+        <label>Company (optional)<input name="company" maxlength="80" placeholder="Your company"></label>
+      </div>
+      <label>Your review *<textarea name="text" rows="5" required minlength="10" maxlength="800" placeholder="What did we build or create together, and what was it like working with our team?"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-p" type="submit">Submit Review</button>
+      <div class="toast" id="rmsg" role="status" aria-live="polite" hidden></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="supabase.js"></script>
+<script defer src="shared.js"></script>
+<script defer src="js/tracking.js"></script>
+<script defer>
+addEventListener('DOMContentLoaded', () => {
+  const { api, renderFooter } = window.SL;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  renderFooter($('#siteFooter'));
+
+  const burger = $('#burger');
+  if (burger) burger.addEventListener('click', () => {
+    const on = document.body.classList.toggle('menu');
+    burger.setAttribute('aria-expanded', String(on));
+  });
+
+  const rform = $('#rform'), msg = $('#rmsg');
+  const flash = (text, ok = true) => { msg.textContent = text; msg.classList.toggle('bad', !ok); msg.hidden = false; };
+  let rating = 0;
+  const btns = $$('#rstars button');
+  const paint = n => btns.forEach(b => {
+    const on = +b.dataset.v <= n;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(+b.dataset.v === rating));
+  });
+  btns.forEach(b => {
+    b.addEventListener('click', () => { rating = +b.dataset.v; paint(rating); });
+    b.addEventListener('mouseenter', () => paint(+b.dataset.v));
+  });
+  $('#rstars').addEventListener('mouseleave', () => paint(rating));
+
+  rform.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(rform);
+    const name = String(fd.get('name') || '').trim();
+    const text = String(fd.get('text') || '').trim();
+    if (!(rating >= 1 && rating <= 5)) return flash('Please choose a star rating from 1 to 5.', false);
+    if (name.length < 2) return flash('Please enter your name.', false);
+    if (text.length < 10) return flash('Please write at least 10 characters.', false);
+
+    const btn = rform.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const r = await api('/reviews', {
+        method: 'POST',
+        body: { name, company: String(fd.get('company') || '').trim(), text, website: fd.get('website'), rating }
+      });
+      rform.reset();
+      rating = 0;
+      paint(0);
+      flash(r.message || 'Thank you! Your review has been submitted for approval.', true);
+    } catch (err) {
+      flash(err.message || 'Could not send your review right now. Please try again later.', false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -3,56 +3,141 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>All Projects | SOFTLINK</title>
-<meta name="description" content="Browse every app, website, video and design project by the SOFTLINK team.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<title>All Projects | SOFTLINK Portfolio</title>
+<meta name="description" content="Browse mobile apps, websites, video editing, and graphic design projects delivered by the three specialists at SOFTLINK.">
+<link rel="canonical" href="https://softlink.website/projects.html">
+<meta property="og:title" content="All Projects | SOFTLINK Portfolio">
+<meta property="og:description" content="Explore mobile apps, websites, video edits, and brand design projects from SOFTLINK.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://softlink.website/projects.html">
+<meta property="og:image" content="https://softlink.website/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All Projects | SOFTLINK Portfolio">
+<meta name="twitter:description" content="Explore mobile apps, websites, video edits, and brand design projects from SOFTLINK.">
+<meta name="twitter:image" content="https://softlink.website/images/og-cover.png">
+<meta name="theme-color" content="#3F3A9E">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="agency.css">
-<style>.hdr{animation:none}.hdr.sc,.hdr{background:rgba(207,203,248,.88);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}.allp{padding-top:130px;min-height:100vh}@media(max-width:900px){nav{display:flex}nav a:not(:first-child){display:none}}</style>
+<script src="config.js"></script>
+<script>
+window.SL_INIT_META_PIXEL = function () {
+  if (window._slPixelLoaded) return;
+  try { if (localStorage.getItem('sl_cookie_consent') !== 'accepted') return; } catch (e) { return; }
+  var pixelId = (window.SL_CONFIG && window.SL_CONFIG.META_PIXEL_ID) || '[PIXEL ID]';
+  if (!pixelId || pixelId.indexOf('[') !== -1) return;
+  window._slPixelLoaded = true;
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', pixelId);
+  fbq('track', 'PageView');
+};
+window.SL_INIT_META_PIXEL();
+</script>
 <!-- Whop Pixel -->
 <script>!function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],t:+new Date,s:[],o:u,track:function(){a.q.push([+new Date].concat([].slice.call(arguments)))},setScope:function(){a.s=[].slice.call(arguments).filter(function(x){return typeof x==="string"});a.q.push([+new Date,"setScope"].concat(a.s))},scope:function(){var c=[].slice.call(arguments);return{track:function(){a.q.push([+new Date].concat([].slice.call(arguments)).concat([{__scope:c}]))}}}};b=d.createElement(s);b.async=1;b.src=u+"/s.js";d.getElementsByTagName(s)[0].parentNode.insertBefore(b,d.getElementsByTagName(s)[0])}(window,document,"script","https://t.whop.tw","whop");whop.setScope("biz_eKGI9BfLAy24e6");whop.track("page");</script>
 </head>
 <body>
-<header class="hdr" id="hdr"><div class="wrap bar">
-  <a class="brand" href="index.html" aria-label="SOFTLINK home"><img src="images/logo-h-light.png" alt="SOFTLINK"></a>
-  <nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#portfolio">Work Done</a><a href="index.html#contact">Contact</a></nav>
-  <a class="btn btn-p" href="index.html#contact">Start a Project</a>
+<header class="hdr solid" id="hdr"><div class="wrap bar">
+  <a class="brand" href="index.html" aria-label="SOFTLINK home"><img src="images/logo-h-light.png" alt="SOFTLINK" width="160" height="44"></a>
+  <nav id="nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="index.html#services">Services</a>
+    <a href="projects.html" class="on">Work Done</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+  <a class="btn btn-p" href="https://calendly.com/abdulhaseeb-cs-work/30min" target="_blank" rel="noopener" data-calendly-open>Book a Free Call</a>
+  <button id="burger" type="button" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
 </div></header>
+
 <main>
-<section class="allp">
+<section class="page-hero" style="padding-bottom:96px;min-height:80vh">
   <div class="wrap">
-    <div class="sh"><h2>All projects</h2><p>Everything we have built, filtered by service. Every project shows who made it.</p></div>
-    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    <div class="sh">
+      <h1>All Projects</h1>
+      <p>Browse everything our three specialists have built across mobile apps, websites, video editing, and graphic design.</p>
+    </div>
+    <div class="port-bar">
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+      <div class="layout-toggle" id="layoutToggle" role="group" aria-label="Portfolio layout">
+        <button type="button" data-layout="grid" class="on" aria-pressed="true"><i class="fa-solid fa-grip"></i> Grid</button>
+        <button type="button" data-layout="case" aria-pressed="false"><i class="fa-solid fa-file-lines"></i> Case Study</button>
+      </div>
+    </div>
     <div class="grid" id="grid"></div>
-    <p class="more"><a class="btn btn-o" href="index.html#portfolio"><i class="fa-solid fa-arrow-left"></i> Back to featured work</a></p>
+    <p class="more"><a class="btn btn-o" href="index.html#portfolio"><i class="fa-solid fa-arrow-left"></i> Back to homepage</a></p>
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap"><img class="foot-logo" src="images/logo-h-dark.png" alt="SOFTLINK"><br>&copy; <span id="yr"></span> SOFTLINK. All rights reserved.</div></footer>
+
+<footer class="foot" id="siteFooter"></footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
 <script src="supabase.js"></script>
 <script defer src="shared.js"></script>
+<script defer src="js/tracking.js"></script>
 <script defer src="chat.js"></script>
 <script defer>
 addEventListener('DOMContentLoaded', async () => {
-  const { api, LABEL, FALLBACK_PROJECTS, normProject, projectCard, emptyMsg, initSliders, playVideos } = window.SL, $ = s => document.querySelector(s);
-  $('#yr').textContent = new Date().getFullYear();
+  const { api, LABEL, FALLBACK_PROJECTS, normProject, projectCard, emptyMsg, initSliders, initVideoPlayers, renderFooter } = window.SL;
+  const $ = s => document.querySelector(s);
+  renderFooter($('#siteFooter'));
+
+  const burger = $('#burger');
+  if (burger) burger.addEventListener('click', () => {
+    const on = document.body.classList.toggle('menu');
+    burger.setAttribute('aria-expanded', String(on));
+  });
+
   let list; try { list = await api('/projects'); } catch (e) { list = FALLBACK_PROJECTS; }
   if (!list || !list.length) list = FALLBACK_PROJECTS;
   const all = list.map(normProject);
-  const cat = new URLSearchParams(location.search).get('cat'); let f = LABEL[cat] ? cat : 'all';
+  const cat = new URLSearchParams(location.search).get('cat');
+  let f = LABEL[cat] ? cat : 'all';
+  let layout = 'grid';
+
   const draw = () => {
     document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     const shown = all.filter(p => f === 'all' || p.cat === f);
-    $('#grid').innerHTML = shown.length ? shown.map((p, i) => projectCard(p, i, false)).join('') : emptyMsg('No projects in this category yet.');
-    initSliders && initSliders($('#grid'));
-    playVideos && playVideos($('#grid'));
+    const grid = $('#grid');
+    grid.classList.toggle('grid-case', layout === 'case');
+    grid.innerHTML = shown.length
+      ? shown.map((p, i) => projectCard(p, i, false, layout)).join('')
+      : emptyMsg('No projects in this category yet.');
+    initSliders(grid);
+    initVideoPlayers(grid);
   };
-  $('#filters').innerHTML = [['all', 'All Projects'], ...Object.entries(LABEL)].map(([k, v]) => `<button data-f="${k}">${v}</button>`).join('');
+
+  $('#filters').innerHTML = [['all', 'All Projects'], ...Object.entries(LABEL)].map(([k, v]) => `<button type="button" data-f="${k}">${v}</button>`).join('');
   $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { f = b.dataset.f; draw(); } });
+  $('#layoutToggle').addEventListener('click', e => {
+    const b = e.target.closest('button[data-layout]');
+    if (!b) return;
+    layout = b.dataset.layout;
+    document.querySelectorAll('#layoutToggle button').forEach(btn => {
+      const on = btn.dataset.layout === layout;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    draw();
+  });
+
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-quote-service]');
+    if (q) {
+      e.preventDefault();
+      location.href = 'index.html?service=' + encodeURIComponent(q.dataset.quoteService) + '#contact';
+    }
+  });
+
   draw();
 });
 </script>

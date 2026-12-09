@@ -48,3 +48,48 @@
   from = "/projects"
   to = "/projects.html"
   status = 200
+
+[[redirects]]
+  from = "/book"
+  to = "/book.html"
+  status = 200
+
+[[redirects]]
+  from = "/mobile-app-development"
+  to = "/mobile-app-development.html"
+  status = 200
+
+[[redirects]]
+  from = "/website-development"
+  to = "/website-development.html"
+  status = 200
+
+[[redirects]]
+  from = "/video-editing"
+  to = "/video-editing.html"
+  status = 200
+
+[[redirects]]
+  from = "/graphic-design"
+  to = "/graphic-design.html"
+  status = 200
+
+[[redirects]]
+  from = "/review"
+  to = "/review.html"
+  status = 200
+
+[[redirects]]
+  from = "/thank-you"
+  to = "/thank-you.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy-policy"
+  to = "/privacy-policy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
