@@ -245,27 +245,28 @@ async function api(path, { method = 'GET', body, form } = {}) {
       }
 
       const qIdMatch = p.match(/^\/inquiries\/([^/]+)$/);
+      const inquiryMatchCol = id => (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref');
       if (qIdMatch && method === 'PATCH') {
-        const id = qIdMatch[1];
+        const id = decodeURIComponent(qIdMatch[1]);
         const updates = {};
         if (body?.status) updates.status = body.status;
         if (body?.notes !== undefined) updates.notes = body.notes;
-        const { data, error } = await sb.from('inquiries').update(updates).or(`ref.eq.${id},id.eq.${id}`).select().single();
+        const { data, error } = await sb.from('inquiries').update(updates).eq(inquiryMatchCol(id), id).select().single();
         if (error) throw error;
         return data;
       }
 
       if (qIdMatch && method === 'DELETE') {
-        const id = qIdMatch[1];
-        const { error } = await sb.from('inquiries').delete().or(`ref.eq.${id},id.eq.${id}`);
+        const id = decodeURIComponent(qIdMatch[1]);
+        const { error } = await sb.from('inquiries').delete().eq(inquiryMatchCol(id), id);
         if (error) throw error;
         return { ok: true };
       }
 
       const qConvMatch = p.match(/^\/inquiries\/([^/]+)\/convert$/);
       if (qConvMatch && method === 'POST') {
-        const id = qConvMatch[1];
-        const { data: q } = await sb.from('inquiries').select('*').or(`ref.eq.${id},id.eq.${id}`).single();
+        const id = decodeURIComponent(qConvMatch[1]);
+        const { data: q } = await sb.from('inquiries').select('*').eq(inquiryMatchCol(id), id).single();
         if (!q) throw new Error('Inquiry not found');
         const { data: o, error } = await sb.from('orders').insert([{
           client_name: q.name,
