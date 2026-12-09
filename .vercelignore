@@ -1,0 +1,9 @@
+.env
+.env.local
+node_modules/
+screenshots/
+softlink/
+scripts/
+*.log
+.DS_Store
+Thumbs.db

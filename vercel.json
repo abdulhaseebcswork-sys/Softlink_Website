@@ -1,0 +1,53 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
+  "redirects": [
+    { "source": "/about", "destination": "/index.html#about", "permanent": false },
+    { "source": "/services", "destination": "/index.html#services", "permanent": false },
+    { "source": "/contact", "destination": "/index.html#contact", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/.netlify/functions/:fn*", "destination": "/api/:fn*" },
+    { "source": "/projects", "destination": "/projects.html" },
+    { "source": "/book", "destination": "/book.html" },
+    { "source": "/mobile-app-development", "destination": "/mobile-app-development.html" },
+    { "source": "/website-development", "destination": "/website-development.html" },
+    { "source": "/video-editing", "destination": "/video-editing.html" },
+    { "source": "/graphic-design", "destination": "/graphic-design.html" },
+    { "source": "/review", "destination": "/review.html" },
+    { "source": "/thank-you", "destination": "/thank-you.html" },
+    { "source": "/privacy-policy", "destination": "/privacy-policy.html" },
+    { "source": "/terms", "destination": "/terms.html" }
+  ]
+}

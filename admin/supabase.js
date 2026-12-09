@@ -267,13 +267,20 @@
 
       let createdViaFunction = false;
 
-      // 1. First attempt registration via Netlify function (pre-activates account with email_confirm: true, avoiding email rate limit)
+      // 1. First attempt registration via serverless function (pre-activates account with email_confirm: true, avoiding email rate limit)
       try {
-        const res = await fetch('/.netlify/functions/customer-signup', {
+        let res = await fetch('/api/customer-signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: cleanName, email: cleanEmail, password })
         });
+        if (res.status === 404) {
+          res = await fetch('/.netlify/functions/customer-signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: cleanName, email: cleanEmail, password })
+          });
+        }
         if (res.ok) {
           createdViaFunction = true;
         } else {
