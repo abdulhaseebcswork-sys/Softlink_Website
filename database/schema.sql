@@ -493,6 +493,7 @@ grant usage on schema public to anon, authenticated;
 
 -- Public can read projects, clients, reviews
 grant select on public.projects to anon, authenticated;
+grant select on public.live_projects to anon, authenticated;
 grant select on public.clients to anon, authenticated;
 grant select on public.reviews to anon, authenticated;
 
@@ -510,6 +511,7 @@ grant insert, select, update on public.chat_messages to anon, authenticated;
 -- Authenticated (admin) gets full access to all tables
 grant all on public.admins to authenticated;
 grant all on public.projects to authenticated;
+grant all on public.live_projects to authenticated, service_role;
 grant all on public.clients to authenticated;
 grant all on public.reviews to authenticated;
 grant all on public.inquiries to authenticated;

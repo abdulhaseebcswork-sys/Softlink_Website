@@ -28,3 +28,6 @@ create policy "Admin update live_projects" on public.live_projects
 drop policy if exists "Admin delete live_projects" on public.live_projects;
 create policy "Admin delete live_projects" on public.live_projects
   for delete using (public.is_admin());
+
+grant select on public.live_projects to anon, authenticated;
+grant all on public.live_projects to authenticated, service_role;
